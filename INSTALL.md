@@ -1,3 +1,5 @@
+> **Firmware 11.60** — Follow the [01.016.000 guide](docs/spotify-016.md). This page describes the upstream version.
+
 # Installation
 
 ## Before you start

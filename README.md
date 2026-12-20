@@ -1,6 +1,20 @@
 <p align="center"><img src="assets/spotless-icon.png" alt="Spotless icon" width="144" /></p>
 <h1 align="center">Spotless</h1>
 <p align="center">Your Spotify. Your console. No PSN required.</p>
+## PS5 firmware 11.60
+
+[Download the 11.60 release](https://github.com/vavatheone/spotless/releases/tag/v0.1.0-fw11.60) · [Setup, test results and recovery](docs/spotify-016.md) · [Startup diagnostic](docs/spotify-check.md)
+
+This fork adds support for **Spotify 01.016.000** (PPSA05688) with frontend
+`85582b5`. The console confirmed installation with nanoDNS enabled. Playback
+after restart has not been independently verified. The release includes the
+installer, matching restore tool and a package merger. Obtain Spotify separately.
+
+**Use the guide above for 11.60.** The original project documentation below
+describes the upstream build for 01.017.000, which requires firmware 12.00 or later.
+
+---
+
 <p align="center"><a href="INSTALL.md">Install</a> · <a href="docs/PACKAGES.md">Prepare a package</a> · <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a> · <a href="docs/DEVELOPMENT.md">Development</a></p>
 
 Spotless is a PS5 payload that lets the native Spotify app sign in with your

@@ -1,3 +1,5 @@
+> **Firmware 11.60** — Follow the [01.016.000 guide](spotify-016.md). This page describes the upstream version.
+
 # Prepare a Spotify package
 
 Spotless does not include or download Spotify. Use your own package. The tested
