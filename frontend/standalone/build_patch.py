@@ -86,6 +86,9 @@ def make_patch(source, shim):
     stop = source.index(DEEPLINK_END.encode(), start)
     edit("authenticated-deeplinks", source[start:stop].decode(), DEEPLINK_REPLACEMENT)
     edit("diagnostic-controller-export", "q$=W$,ji(\"js_parse\")", "q$=W$,window.__spotifyStandaloneController=W$,ji(\"js_parse\")")
+    edit("filter-queued-ad-tracks",
+         "track_window:{current_track:e.track_window.current_track&&rf(e.track_window.current_track),next_tracks:e.track_window.next_tracks.map(rf),previous_tracks:e.track_window.previous_tracks.map(rf)}",
+         'track_window:{current_track:e.track_window.current_track&&rf(e.track_window.current_track),next_tracks:e.track_window.next_tracks.map(rf).filter(function(t){return t&&t.type!=="ad"}),previous_tracks:e.track_window.previous_tracks.map(rf).filter(function(t){return t&&t.type!=="ad"})}')
 
     ordered = sorted(edits)
     for left, right in zip(ordered, ordered[1:]):

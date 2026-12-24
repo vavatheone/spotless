@@ -27,6 +27,12 @@ class BuilderTests(unittest.TestCase):
         header = make_patch(self.source, self.shim)[2]
         self.assertEqual(header, (HERE.parents[1] / "payload/ui_patch.h").read_text())
 
+    def test_ad_queue_filter_preserves_the_current_ad_signal(self):
+        result = make_patch(self.source, self.shim)[0]
+        self.assertIn(b"current_track:e.track_window.current_track&&rf(e.track_window.current_track)", result)
+        self.assertIn(b'next_tracks:e.track_window.next_tracks.map(rf).filter(function(t){return t&&t.type!=="ad"})', result)
+        self.assertNotIn(b"return t&&t.type!==\"ad\"?t:null", result)
+
     def test_unknown_version_refused(self):
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
             make_patch(self.source + b"\n", self.shim)

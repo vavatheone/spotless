@@ -325,6 +325,65 @@ static int apply_ui(const sp_scan *scan, const unsigned char salt[8]) {
   return rc;
 }
 #ifdef SPOTLESS_RESTORE
+#ifdef SPOTLESS_RESTORE_FROM_BACKUP
+/* One-off recovery for the v13 backup after a newer source table has replaced
+ * ui_patch.h. The pinned v13 body hash, original Spotify hash, cache salt,
+ * typed record checksums, exact live-record match, and atomic replacement all
+ * remain required. This mode is only used to restore v13's original record. */
+static int restore_ui(void) {
+  static const char v13_patch_sha[] =
+      "cfac691ea5195aac61266a102b2b1bfc4b478721deea885d63f443f2ba332720";
+  unsigned char *path = NULL, *original = NULL, *patched = NULL;
+  size_t path_size = 0, original_size = 0, patched_size = 0;
+  int rc = 1;
+  unsigned char salt[8];
+  sp_record original_meta, patched_meta;
+  if (read_regular(HOME "/record-path", &path, &path_size,
+                   sizeof(record_path) - 1))
+    goto done;
+  if (memchr(path, 0, path_size))
+    goto done;
+  memcpy(record_path, path, path_size);
+  record_path[path_size] = 0;
+  const char *prefix = CACHE "Records/";
+  size_t prefix_size = strlen(prefix);
+  if (strncmp(record_path, prefix, prefix_size) ||
+      strlen(record_path) != prefix_size + 40 + 10 + 40)
+    goto done;
+  char partition[41], resource[41];
+  memcpy(partition, record_path + prefix_size, 40);
+  partition[40] = 0;
+  memcpy(resource, record_path + prefix_size + 50, 40);
+  resource[40] = 0;
+  if (!hex_name(partition) ||
+      strncmp(record_path + prefix_size + 40, "/Resource/", 10) ||
+      !hex_name(resource))
+    goto done;
+  if (read_salt(salt) ||
+      read_regular(HOME "/original.record", &original, &original_size,
+                   SP_MAX_RECORD) ||
+      read_regular(HOME "/patched.record", &patched, &patched_size,
+                   SP_MAX_RECORD))
+    goto done;
+  if (sp_validate(original, original_size, salt, &original_meta) ||
+      strcmp(original_meta.identifier, SP_IDENTIFIER) ||
+      !sp_sha256_matches(original + original_meta.body,
+                         (size_t)original_meta.body_bytes, SP_SOURCE_SHA) ||
+      sp_validate(patched, patched_size, salt, &patched_meta) ||
+      strcmp(patched_meta.identifier, SP_IDENTIFIER) ||
+      !sp_sha256_matches(patched + patched_meta.body,
+                         (size_t)patched_meta.body_bytes, v13_patch_sha))
+    goto done;
+  if (same_file(record_path, HOME "/patched.record"))
+    goto done;
+  rc = replace_cache(1);
+done:
+  free(path);
+  free(original);
+  free(patched);
+  return rc;
+}
+#else
 static int restore_ui(void) {
   unsigned char *path = NULL, *original = NULL, *patched = NULL,
                 *expected = NULL;
@@ -372,6 +431,7 @@ done:
   free(expected);
   return rc;
 }
+#endif
 #endif
 #ifndef SPOTLESS_HOST_TEST
 static FILE *sp_log;
